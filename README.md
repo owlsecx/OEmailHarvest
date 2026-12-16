@@ -1,91 +1,96 @@
-# 🦉 OEmailHarvest
+<h1 align="center">🦉 OEmailHarvest</h1>
+
+<p align="center"><b>Email &amp; Subdomain OSINT</b><br/>
+passive sources · DNS brute-force · WHOIS · MX/SPF/DMARC/DKIM audit · email pattern guesser</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0c10?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Category-OReconnaissance-blue?style=flat-square"/>
-  <img src="https://img.shields.io/badge/License-Source_by_2027-red?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Part%20of-OwlSec%20Toolkit-7b5ea7?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Version-2.0-cyan?style=flat-square"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-ORecon-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
-> **OEmailHarvest** — Email & Subdomain OSINT
+<p align="center">
+  <a href="https://github.com/owlsecx/OEmailHarvest/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://owlsec.org"><b>owlsec.org</b></a>
+</p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Use only on systems you own or have explicit written permission to test. Unauthorised use is illegal.
-
----
+> ⚠️ **AUTHORISED SECURITY TESTING / OSINT USE ONLY.** Collect intelligence only
+> for domains you own or are permitted to assess. All sources are passive OSINT.
 
 ## 📌 Overview
 
-OEmailHarvest gathers emails and subdomains through OSINT sources such as certificate transparency and public passive DNS datasets. It can enrich resolutions, optionally brute-force DNS names, audit MX/SPF/DMARC/DKIM posture, and export multi-format reports for domains under authorised assessment.
+> 🔓 Fully open source (GNU GPL-3.0) · standard-library core; optional `requests` / `beautifulsoup4` / `dnspython` for live queries.
 
----
+OEmailHarvest gathers **emails** and **subdomains** for a domain through passive
+OSINT: crt.sh, HackerTarget, AlienVault OTX, BufferOver, RapidDNS, the Wayback
+Machine, DNSDumpster, SecurityTrails (with a key), ThreatCrowd, homepage HTML,
+and a search-engine dork simulation — plus optional DNS brute-force and WHOIS.
+It enriches discovered subdomains, audits the domain's **MX / SPF / DMARC /
+DKIM** posture, guesses likely **email patterns** from names, and exports
+results to TXT, JSON, CSV and HTML. Runs as an interactive menu or a
+non-interactive CLI, with a TLS-verify toggle and an offline sandbox.
+
+## 💭 Why I built this
+
+Recon means juggling a dozen OSINT sites, each with its own quirks and rate
+limits, then stitching the results together by hand. I wanted one tool that
+queries all the good passive sources at once, dedups and validates what comes
+back, enriches the subdomains, and — because email is the real attack surface —
+also audits SPF/DMARC/DKIM and guesses the org's email pattern. It degrades
+gracefully with no third-party deps installed, and ships an offline sandbox so
+you can see the workflow without touching the network.
 
 ## ✨ Features
 
-- Multi-source OSINT collection (CT logs and public recon APIs)
-- Subdomain enrichment with optional DNS brute-force wordlists
-- Email security audit covering MX, SPF, DMARC, and DKIM signals
-- WHOIS display and guess/pattern helpers for naming conventions
-- TXT/JSON/CSV/HTML exports and --all for full packs
-- Sandbox and TLS-verify controls for constrained environments
+- **Passive sources** — crt.sh, HackerTarget, OTX, BufferOver, RapidDNS, Wayback, DNSDumpster, SecurityTrails, ThreatCrowd, homepage HTML, dork simulation
+- **DNS brute-force** (optional `dnspython`), **WHOIS** lookup
+- **Subdomain enrichment** (resolve / IP)
+- **Email security audit** — MX / SPF / DMARC / DKIM
+- **Email pattern guesser** from names
+- Export: **TXT · JSON · CSV · HTML**
+- TLS-verify toggle, **offline sandbox**
+- Interactive menu TUI and a full non-interactive CLI
 
----
+## 📥 Install
 
-## ⚙️ Requirements
-
-- **Linux**
-- **No Python installation needed** — runs as a standalone executable
-
----
+```bash
+git clone https://github.com/owlsecx/OEmailHarvest.git
+cd OEmailHarvest
+pip install .            # core (stdlib only)
+pip install '.[full]'    # + requests, beautifulsoup4, dnspython for live queries
+# or: python3 -m oemailharvest
+```
 
 ## 🚀 Usage
 
 ```bash
-./OEmailHarvest example.com --audit --json
-./OEmailHarvest example.com --sources A --enrich --txt
-./OEmailHarvest example.com --brute --wordlist dns.txt --all
-./OEmailHarvest --help
+OEmailHarvest                                     # interactive menu
+OEmailHarvest example.com --all --enrich           # harvest + enrich, all exports
+OEmailHarvest example.com --sources crtsh,otx --json
+OEmailHarvest example.com --brute --wordlist subs.txt
+OEmailHarvest example.com --audit                  # MX/SPF/DMARC/DKIM
+OEmailHarvest example.com --guess "john doe,jane smith"
+OEmailHarvest --sandbox                            # offline demo
 ```
 
----
+## 🗂️ Project layout
+
+A Python package (`oemailharvest/`): `logging_setup`, `colour_design_system`,
+`deps` (optional third-party imports), `identity_constants`, `regex`, `banner`,
+`http_session`, `domain_helpers`, `osint_sources`, `source_registry`,
+`harvest_engine`, `dns_enrichment`, `display`, `export_helpers`, `email_audit`,
+`whois`, `action_harvest`, `action_whois_menu`, `help_screen`, `main_menu`,
+`cli_mode` and `entry_point`.
 
 ## 📦 Part of OwlSec Toolkit
 
-This tool is part of the **OwlSec** suite — a collection of 275+ security and privacy tools.
-
-🔗 [owlsec.org](https://owlsec.org)
-
----
+275+ original security and privacy tools — [owlsec.org](https://owlsec.org).
 
 ## ©️ License
 
-© 2026 Owlsec LLC. All rights reserved — source will be published by 1 January 2027.
-
-*Tools are distributed as pre-built executables until their source is published, by 1 January 2027 at the latest.*
-
----
-
-## 🔍 Verification & Transparency
-
-This tool is a pre-built executable until its source is published. These files let you see exactly what is inside it,
-without the source:
-
-- [`SBOM.cdx.json`](SBOM.cdx.json) — CycloneDX inventory: SHA-256 of this
-  binary, bundled CPython version, and every bundled library with its exact
-  version and license. Feed it to Grype, Trivy or Dependency-Track to audit
-  our dependencies for CVEs yourself.
-- [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) — the full license text
-  of every third-party component, extracted from this binary.
-
-**No telemetry, no analytics, no licence check-in.** This tool does not phone
-home. Verify that claim yourself:
-
-```bash
-sudo strace -f -e trace=network ./OEmailHarvest --help   # watch every network call
-firejail --net=none ./OEmailHarvest --help               # deny the network entirely
-```
-
-Release signing, GPL compliance and vulnerability reporting:
-[**TRUST.md**](https://github.com/owlsecx/owl-os/blob/main/TRUST.md)
+© 2026 Khaled.s.Haddad / Owlsec LLC — [GNU GPL-3.0](LICENSE).

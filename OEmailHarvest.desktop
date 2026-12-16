@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=OEmailHarvest
+GenericName=Email & Subdomain OSINT
+Comment=Passive email & subdomain OSINT — crt.sh, OTX, Wayback, DNSDumpster, RapidDNS + DNS brute, WHOIS, MX/SPF/DMARC/DKIM audit, pattern guesser
+Exec=x-terminal-emulator -e bash -c "OEmailHarvest; echo; read -n1 -r -p 'Press any key to close...'"
+Icon=/usr/share/icons/Owl.png
+Terminal=false
+Categories=ORecon;
+Keywords=OEmailHarvest;owlsec;osint;email;subdomain;recon;dns;whois;
+StartupNotify=true
