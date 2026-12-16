@@ -19,8 +19,7 @@ passive sources · DNS brute-force · WHOIS · MX/SPF/DMARC/DKIM audit · email 
 
 ---
 
-> ⚠️ **AUTHORISED SECURITY TESTING / OSINT USE ONLY.** Collect intelligence only
-> for domains you own or are permitted to assess. All sources are passive OSINT.
+> ⚠️ **AUTHORISED USE ONLY** — Collect intelligence only for domains you own or are permitted to assess. All sources are passive OSINT. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -55,6 +54,13 @@ you can see the workflow without touching the network.
 - Export: **TXT · JSON · CSV · HTML**
 - TLS-verify toggle, **offline sandbox**
 - Interactive menu TUI and a full non-interactive CLI
+
+## ⚙️ Requirements
+
+- **Linux**
+- Prebuilt binary: nothing else needed
+- From source: Python 3.8+, standard library only
+- Optional (`pip install .[full]`): `requests`, `beautifulsoup4`, `dnspython`
 
 ## 📥 Install
 
