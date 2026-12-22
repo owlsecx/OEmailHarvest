@@ -8,7 +8,7 @@ version = "1.0"
 description = "Email & subdomain OSINT — gathers emails and subdomains for a domain via passive sources (crt.sh, HackerTarget, AlienVault OTX, BufferOver, RapidDNS, Wayback, DNSDumpster, SecurityTrails, ThreatCrowd, homepage HTML, search-engine dork simulation) plus optional DNS brute-force and WHOIS, enriches subdomains, audits MX/SPF/DMARC/DKIM, guesses email patterns, and exports TXT/JSON/CSV/HTML"
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "GPL-3.0" }
+license = { text = "GPL-3.0-only" }
 authors = [{ name = "khaled.s.haddad" }]
 keywords = ["osint", "email", "subdomain", "recon", "dns", "whois", "owlsec"]
 classifiers = [
