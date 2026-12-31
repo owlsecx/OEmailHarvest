@@ -8,6 +8,7 @@ from .colour_design_system import C, _dbg, _info, _warn, col, sep
 from .domain_helpers import _filter_emails
 from .http_session import _make_session
 from .identity_constants import DEFAULT_RETRIES
+from .osint_sources import SourceError
 
 # ═══════════════════════════════════════════════════════════════
 # HARVEST ENGINE
@@ -35,6 +36,11 @@ class HarvestResult:
                 "status":         status,
             }
 
+    def all_failed(self) -> bool:
+        """True when nothing was found because no source worked."""
+        return (not self.emails and not self.subdomains
+                and all(s["status"] != "ok" for s in self.source_stats.values()))
+
     def filtered_emails(self, domain: str) -> set:
         return _filter_emails(self.emails, domain)
 
@@ -52,24 +58,26 @@ def harvest(
 
     def _run(label, fn, kwargs):
         t0 = time.time()
+        error = ""
         try:
             e, s = fn(domain, sess, timeout, **kwargs)
-            elapsed = time.time() - t0
-            result.merge(label, e, s, elapsed, "ok")
-            stat = result.source_stats[label]
-            status_s = (
-                col(f"+{stat['new_emails']} email(s)  "
-                    f"+{stat['new_subdomains']} subdomain(s)", C.GR)
-                if stat["new_emails"] or stat["new_subdomains"]
-                else col("nothing new", C.DM)
-            )
+        except SourceError as exc:
+            e, s, error = exc.emails, exc.subs, str(exc)
         except Exception as exc:
-            elapsed = time.time() - t0
-            result.merge(label, set(), set(), elapsed, f"error: {exc}")
-            status_s = col(f"error: {exc}", C.RD)
+            e, s, error = set(), set(), str(exc)
+        elapsed = time.time() - t0
+        result.merge(label, e, s, elapsed, f"error: {error}" if error else "ok")
+        stat  = result.source_stats[label]
+        parts = []
+        if stat["new_emails"] or stat["new_subdomains"]:
+            parts.append(col(f"+{stat['new_emails']} email(s)  "
+                             f"+{stat['new_subdomains']} subdomain(s)", C.GR))
+        if error:
+            parts.append(col(f"failed: {error}", C.RD))
+        status_s = "  ".join(parts) or col("nothing new", C.DM)
 
         print(
-            f"  {col('[✔]', C.GR)}"
+            f"  {col('[✘]', C.RD) if error else col('[✔]', C.GR)}"
             f"  {col(label, C.WH):<46}"
             f"  {status_s}"
             f"  {col(f'{elapsed:.1f}s', C.DM)}"

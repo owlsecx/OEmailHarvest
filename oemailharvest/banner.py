@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 
 from .colour_design_system import C, col, sep
 from .deps import HAVE_DEPS, HAVE_DNS
@@ -18,7 +19,8 @@ BANNER_ART = r"""
 /____/___/\_,_/ \__/ |___/_/_//_/\_,_/_/  |___/\__/___/\__/"""
 
 def banner(subtitle: str = "Email & Subdomain OSINT"):
-    os.system("cls" if os.name == "nt" else "clear")
+    if sys.stdout.isatty():
+        os.system("cls" if os.name == "nt" else "clear")
     print(col(BANNER_ART, C.CY, C.B))
     print()
     print(

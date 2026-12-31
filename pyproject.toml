@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "oemailharvest"
-version = "1.0"
-description = "Email & subdomain OSINT — gathers emails and subdomains for a domain via passive sources (crt.sh, HackerTarget, AlienVault OTX, BufferOver, RapidDNS, Wayback, DNSDumpster, SecurityTrails, ThreatCrowd, homepage HTML, search-engine dork simulation) plus optional DNS brute-force and WHOIS, enriches subdomains, audits MX/SPF/DMARC/DKIM, guesses email patterns, and exports TXT/JSON/CSV/HTML"
+version = "2.0.0"
+description = "Email & subdomain OSINT — gathers emails and subdomains for a domain from public sources, plus optional DNS brute-force and WHOIS, audits SPF/DMARC/DKIM/MTA-STS/TLS-RPT/BIMI, guesses email patterns, compares reports, and exports HTML/TXT/JSON/CSV"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "GPL-3.0-only" }

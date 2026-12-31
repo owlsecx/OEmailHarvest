@@ -9,7 +9,7 @@ from .action_whois_menu import action_whois_menu
 from .banner import banner
 from .colour_design_system import C, _warn, col, sep
 from .deps import HAVE_DEPS, HAVE_DNS
-from .email_audit import action_email_security, action_pattern_guess, action_sandbox
+from .email_audit import action_compare, action_email_security, action_pattern_guess, action_sandbox
 from .help_screen import show_help
 from .identity_constants import DEV, SITE, TOOL_NAME
 
@@ -21,10 +21,11 @@ from .identity_constants import DEV, SITE, TOOL_NAME
 MENU_ITEMS = [
     ("1", "Harvest",   "emails & subdomains via OSINT",   action_harvest),
     ("2", "WHOIS",     "domain registration info",        action_whois_menu),
-    ("3", "Email Sec", "MX / SPF / DMARC / DKIM audit",   action_email_security),
+    ("3", "Email Sec", "SPF, DMARC, DKIM, MTA-STS audit", action_email_security),
     ("4", "Guess",     "pattern-based email candidates",  action_pattern_guess),
     ("5", "Sandbox",   "offline self-test (no network)",  action_sandbox),
-    ("3", "Help",      "sources, usage & requirements",   show_help),
+    ("6", "Help",      "sources, usage & requirements",   show_help),
+    ("7", "Compare",   "what is new since an old report", action_compare),
 ]
 
 def main_menu():

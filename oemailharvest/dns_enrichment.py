@@ -19,7 +19,7 @@ def enrich_subdomains(subs: set, timeout: int = 5) -> dict:
 
     def _resolve(sub):
         try:
-            ips = list({r[4][0] for r in socket.getaddrinfo(sub, None)})
+            ips = sorted({r[4][0] for r in socket.getaddrinfo(sub, None)})
             with lock:
                 resolved[sub] = ips
         except Exception:

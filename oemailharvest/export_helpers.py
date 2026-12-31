@@ -7,6 +7,7 @@ import json
 
 from .colour_design_system import _err, _ok
 from .harvest_engine import HarvestResult
+from .htmlkit import html_chip, html_page, html_search, html_table, html_tiles
 from .identity_constants import DEV, REPORT_DIR, SITE, TOOL_NAME, VERSION
 
 # ═══════════════════════════════════════════════════════════════
@@ -14,7 +15,14 @@ from .identity_constants import DEV, REPORT_DIR, SITE, TOOL_NAME, VERSION
 # ═══════════════════════════════════════════════════════════════
 
 
+# --output: one exact report file instead of a new one in the reports folder
+OUTPUT_FILE: dict = {"path": None}
+
+
 def _make_path(base: str, ext: str) -> Path:
+    if OUTPUT_FILE["path"]:
+        OUTPUT_FILE["path"].parent.mkdir(parents=True, exist_ok=True)
+        return OUTPUT_FILE["path"]
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     return REPORT_DIR / f"{base}.{ext}"
 
@@ -40,7 +48,7 @@ def export_txt(domain: str, result: HarvestResult,
     lines += ["", f"SUBDOMAINS ({len(subs)})", "-" * 40]
     for s in subs:
         ips = enriched.get(s, []) if enriched else []
-        ip_s = f"  [{', '.join(ips[:3])}]" if ips else ""
+        ip_s = f"  [{', '.join(ips)}]" if ips else ""
         lines.append(f"{s}{ip_s}")
     if not subs:
         lines.append("(none)")
@@ -109,6 +117,37 @@ def export_csv(domain: str, result: HarvestResult,
             w.writerow(["subdomain", s, ips])
 
 
+def export_html(domain: str, result: HarvestResult, path: str,
+                enriched: dict = None, elapsed: float = 0.0):
+    emails = sorted(result.filtered_emails(domain))
+    subs   = sorted(result.subdomains)
+    own    = [e for e in emails if e.endswith(("@" + domain, "." + domain))]
+    failed = [k for k, s in result.source_stats.items() if s["status"] != "ok"]
+    body = html_tiles([
+        ("Emails", len(emails), f"{len(own)} at this domain"),
+        ("Subdomains", len(subs), f"{sum(bool((enriched or {}).get(s)) for s in subs)} with an address"
+         if enriched else "addresses not looked up"),
+        ("Sources", f"{len(result.source_stats) - len(failed)} of {len(result.source_stats)}", "answered"),
+        ("Elapsed", f"{elapsed:.1f}s", "")])
+    if emails or subs:
+        body += "<h2>Results</h2>" + html_search("Filter…")
+    if emails:
+        body += "<h2>Emails</h2>" + html_table(["Address", "Domain"], [
+            [e, "this domain" if e in own else e.split("@")[1]] for e in own + [e for e in emails if e not in own]], find=True)
+    if subs:
+        body += "<h2>Subdomains</h2>" + html_table(
+            ["Name", "Addresses"] if enriched else ["Name"],
+            [[s, ", ".join(enriched.get(s, []))] if enriched else [s] for s in subs], find=True)
+    body += "<h2>Sources</h2>" + html_table(["Source", "New emails", "New subdomains", "Seconds", "Result"], [
+        [k, s["new_emails"], s["new_subdomains"], s["elapsed"],
+         (html_chip("ok" if s["status"] == "ok" else s["status"], "good" if s["status"] == "ok" else "medium"), "n")]
+        for k, s in result.source_stats.items()])
+    Path(path).write_text(html_page(
+        TOOL_NAME, VERSION, f"{DEV} · {SITE}", f"emails and subdomains of {domain}",
+        [("Domain", domain), ("Date", datetime.now().isoformat()[:19].replace("T", " "))], body,
+        "collected from public sources"), encoding="utf-8")
+
+
 def _do_export(domain, result, enriched, elapsed,
                base, do_txt, do_json, do_csv, do_html=False):
     if do_txt:
@@ -134,3 +173,11 @@ def _do_export(domain, result, enriched, elapsed,
             _ok(f"CSV  → {p}")
         except Exception as e:
             _err(f"CSV failed: {e}")
+
+    if do_html:
+        p = str(_make_path(base, "html"))
+        try:
+            export_html(domain, result, p, enriched, elapsed)
+            _ok(f"HTML → {p}")
+        except Exception as e:
+            _err(f"HTML failed: {e}")

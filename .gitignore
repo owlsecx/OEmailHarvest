@@ -10,7 +10,7 @@ venv/
 
 # OEmailHarvest reports / output
 *.html
-oemail_*/
+oemailharvest_reports/
 reports/
 
 # compiled binary

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from pathlib import Path
+import os
 import time
 
 from .banner import banner
@@ -12,8 +12,8 @@ from .dns_enrichment import enrich_subdomains
 from .domain_helpers import clean_domain
 from .export_helpers import _do_export
 from .harvest_engine import harvest
-from .osint_sources import source_dns_brute
-from .source_registry import ALL_SOURCES
+from .osint_sources import load_wordlist
+from .source_registry import ALL_SOURCES, KEY_VARIABLES
 from .whois import action_whois
 
 # ═══════════════════════════════════════════════════════════════
@@ -47,20 +47,16 @@ def action_harvest():
         if not default: tag += col("  [opt-in]", C.DM)
         print(f"  {key_s}  {lbl_s}{tag}")
     print()
-    print(f"  {col('[A]', C.CY)}  All default sources (1-9)")
+    print(f"  {col('[A]', C.CY)}  All default sources (no key, no opt-in)")
     print(f"  {col('[F]', C.CY)}  All sources including optional")
     print()
 
     src_raw = _ask("Select (e.g. 1,3,5 or A or F)", "A").upper()
 
-    api_key_st = ""
-
     if src_raw == "A":
         chosen_keys = {k for k, *_, d in ALL_SOURCES if d}
     elif src_raw == "F":
         chosen_keys = {k for k, *_ in ALL_SOURCES}
-        if any(k == "10" for k, *_ in ALL_SOURCES):
-            api_key_st = _ask("SecurityTrails API key (blank to skip)", "")
     else:
         chosen_keys = {k.strip() for k in src_raw.split(",")}
 
@@ -70,14 +66,17 @@ def action_harvest():
             continue
         kwargs = {}
         if req_key:
-            if not api_key_st:
-                api_key_st = _ask(f"API key for {label} (blank to skip)", "")
-            if not api_key_st:
+            api_key = os.environ.get(KEY_VARIABLES[key], "") or _ask(
+                f"API key for {label} (blank to skip)", "")
+            if not api_key:
                 _warn(f"Skipping {label} — no API key.")
                 continue
-            kwargs["api_key"] = api_key_st
+            kwargs["api_key"] = api_key
         selected.append((key, label, fn, kwargs))
 
+    unknown = chosen_keys - {k for k, *_ in ALL_SOURCES} - {""}
+    if unknown:
+        _warn(f"Unknown source(s) ignored: {', '.join(sorted(unknown))}")
     if not selected:
         _err("No valid sources selected."); _pause(); return
 
@@ -94,12 +93,23 @@ def action_harvest():
 
     do_enrich = _confirm("Resolve subdomains → IPs?", default=False)
 
-    do_brute = False
-    brute_path = ""
+    do_brute = "12" in chosen_keys
+    wordlist = None
     if HAVE_DNS:
-        do_brute = _confirm("DNS brute-force?", default=False)
-        if do_brute:
+        do_brute = do_brute or _confirm("DNS brute-force?", default=False)
+        while do_brute:
             brute_path = _ask("Wordlist path (blank = built-in)", "")
+            if not brute_path:
+                break
+            try:
+                wordlist = load_wordlist(brute_path)
+                break
+            except (OSError, ValueError) as exc:
+                _err(f"Cannot read the wordlist: {exc}")
+        if do_brute:
+            selected = [s for s in selected if s[0] != "12"] + [
+                (key, label, fn, {"wordlist": wordlist})
+                for key, label, fn, *_ in ALL_SOURCES if key == "12"]
 
     # ── Summary ──────────────────────────────────────────────
     print()
@@ -121,21 +131,6 @@ def action_harvest():
     except KeyboardInterrupt:
         _warn("Interrupted."); _pause(); return
     elapsed = time.time() - t0
-
-    # ── DNS brute-force ──────────────────────────────────────
-    if do_brute:
-        _info("Running DNS brute-force...")
-        wordlist = None
-        if brute_path and Path(brute_path).exists():
-            wordlist = [
-                l.strip() for l in
-                Path(brute_path).read_text(encoding="utf-8").splitlines()
-                if l.strip() and not l.startswith("#")
-            ]
-        _, brute_subs = source_dns_brute(domain, None, timeout, wordlist)
-        new_subs = brute_subs - result.subdomains
-        result.subdomains.update(brute_subs)
-        _ok(f"Brute-force found {col(len(new_subs), C.CY)} new subdomains")
 
     # ── Enrichment ───────────────────────────────────────────
     enriched = {}
@@ -166,6 +161,9 @@ def action_harvest():
     print()
 
     exp = _ask("Export format", "A").upper()
+    while exp not in ("T", "J", "C", "H", "A", "N"):
+        _warn("Choose one of T, J, C, H, A or N.")
+        exp = _ask("Export format", "A").upper()
     if exp != "N":
         base = (
             f"oemailharvest_{domain.replace('.', '_')}_"

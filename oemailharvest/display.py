@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from .colour_design_system import C, _info, _warn, col, sep, sep2
+from .colour_design_system import C, _err, _info, _warn, col, sep, sep2
 from .harvest_engine import HarvestResult
 from .identity_constants import MAX_SHOW
 
@@ -65,8 +65,12 @@ def print_results(domain: str, result: HarvestResult,
         s_s = col(f"+{st['new_subdomains']}s", C.CY)
         t_s = col(f"{st['elapsed']}s", C.DM)
         ok  = col("✔", C.GR) if st["status"] == "ok" else col("✘", C.RD)
-        print(f"    {ok}  {label:<44}  {e_s}  {s_s}  {t_s}")
+        err = "" if st["status"] == "ok" else f"  {col(st['status'], C.RD)}"
+        print(f"    {ok}  {label:<44}  {e_s}  {s_s}  {t_s}{err}")
     print()
+    if result.all_failed():
+        _err("Every source failed — this does not mean the domain has nothing.")
+        print()
 
     # ── Summary ───────────────────────────────────────────────
     sep2()

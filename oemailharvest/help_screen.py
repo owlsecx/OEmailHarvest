@@ -21,30 +21,32 @@ HELP_TEXT = f"""
   ║  ┌─ OSINT SOURCES (default)                                    ║
   ║  │  1  crt.sh          Certificate Transparency logs           ║
   ║  │  2  HackerTarget    Free subdomain lookup API               ║
-  ║  │  3  AlienVault OTX  Passive DNS records                     ║
-  ║  │  4  BufferOver.run  Passive DNS                             ║
+  ║  │  4  Cert Spotter    Certificate Transparency logs           ║
   ║  │  5  RapidDNS        Subdomain search                        ║
-  ║  │  6  Homepage        HTML + shallow crawl extraction         ║
-  ║  │  7  DNSDumpster     Passive DNS HTML scrape                 ║
+  ║  │  6  Homepage        HTML, security.txt, contact pages       ║
+  ║  │  7  subdomain.center  Names seen by crawlers                ║
   ║  │  8  Wayback Machine CDX archived URLs                       ║
-  ║  │  9  ThreatMiner     Passive DNS                             ║
+  ║  │  9  AnubisDB        Collected subdomains                    ║
+  ║  │  11 urlscan.io      Addresses in public website scans       ║
   ║                                                                ║
   ║  ┌─ OPTIONAL SOURCES                                           ║
-  ║  │  10 SecurityTrails  Requires free API key                   ║
-  ║  │  11 Google Dork     Rate-limited, best-effort               ║
+  ║  │  3  AlienVault OTX  Free API key ($OTX_API_KEY)             ║
+  ║  │  10 SecurityTrails  API key ($SECURITYTRAILS_API_KEY)       ║
   ║  │  12 DNS Brute-force Requires: pip install dnspython         ║
   ║                                                                ║
   ║  ┌─ EXTRA FEATURES                                             ║
   ║  │  · Subdomain → IP resolution (enrichment)                   ║
   ║  │  · WHOIS / RDAP domain information                          ║
-  ║  │  · Email security audit (MX/SPF/DMARC/DKIM)                 ║
+  ║  │  · Email security audit: MX, SPF, DMARC, DKIM, MTA-STS,     ║
+  ║  │    TLS-RPT and BIMI, with advice                            ║
+  ║  │  · Comparison with an earlier report                        ║
   ║  │  · Pattern-based email guesser                              ║
   ║  │  · Offline sandbox self-test                                ║
   ║  │  · Obfuscated email detection ([at], (dot), etc.)           ║
   ║  │  · Resilient HTTP with retry + backoff                      ║
   ║                                                                ║
   ║  ┌─ EXPORT FORMATS                                             ║
-  ║  │  TXT  · JSON  · CSV  — saved to oemailharvest_reports/      ║
+  ║  │  TXT · JSON · CSV · HTML — saved to oemailharvest_reports/  ║
   ║                                                                ║
   ║  ┌─ REQUIREMENTS                                               ║
   ║  │  pip install requests beautifulsoup4                        ║
